@@ -20,6 +20,13 @@
 namespace simon {
 
 namespace detail {
+
+inline constexpr uint8_t v_flags[40] = {
+    1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0,
+    0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0,
+    0, 1, 0, 0, 1, 0, 0, 0
+};
+
 template <int Start, int End, int Step = 1, typename Fn>
 constexpr void unroll_range(Fn&& fn) noexcept {
     if constexpr (Start < End) {
