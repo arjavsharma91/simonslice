@@ -137,18 +137,12 @@ struct alignas(32) Simon64128Engine {
                 transpose_from_linear(rk[i]);
             });
 
-            static const uint8_t v_flags[40] = {
-                1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0,
-                0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0,
-                0, 1, 0, 0, 1, 0, 0, 0
-            };
-
             const __m256i c = _mm256_set1_epi32(0xFFFFFF00);
             const __m256i d = _mm256_set1_epi32(0xFFFFFFFF);
 
             detail::unroll_range<4, 44>([&](auto idx) noexcept {
                 constexpr int i = idx.value;
-                __m256i V = v_flags[i - 4] ? d : c;
+                __m256i V = detail::v_flags[i - 4] ? d : c;
                 roundkey(rk, i, V, c, d);
             });
         }
