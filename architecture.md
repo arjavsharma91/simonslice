@@ -31,5 +31,5 @@ The design prioritizes:
 
 ### 5. CTR Mode & Chunking (`encrypt_ctr` and `encrypt`)
 - **`encrypt_ctr`**: Builds 64 counter blocks (`once[0]` increments by `64` per call, `once[1]` holds `session_id`), transposes into bitsliced form, runs `core_encryption`, transposes back, packs the 64-bit blocks into 512 bytes of keystream, and XORs with `in` when provided (or writes raw keystream when `in == nullptr`).
-- **`encrypt`**: Processes full `51`-byte chunks via `encrypt_ctr`, then handles any trailing `remaining` bytes (`1..511`) through a `512`-byte stack-aligned `tailgate` buffer.
+- **`encrypt`**: Processes full `512`-byte chunks via `encrypt_ctr`, then handles any trailing `remaining` bytes (`1..511`) through a `512`-byte stack-aligned `tailgate` buffer.
   - *Note:* Branching on `length` and `remaining` depends on message length/size rather than plaintext byte values.
