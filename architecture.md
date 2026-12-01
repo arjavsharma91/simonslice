@@ -33,3 +33,11 @@ The design prioritizes:
 - **`encrypt_ctr`**: Builds 64 counter blocks (`once[0]` increments by `64` per call, `once[1]` holds `session_id`), transposes into bitsliced form, runs `core_encryption`, transposes back, packs the 64-bit blocks into 512 bytes of keystream, and XORs with `in` when provided (or writes raw keystream when `in == nullptr`).
 - **`encrypt`**: Processes full `512`-byte chunks via `encrypt_ctr`, then handles any trailing `remaining` bytes (`1..511`) through a `512`-byte stack-aligned `tailgate` buffer.
   - *Note:* Branching on `length` and `remaining` depends on message length/size rather than plaintext byte values.
+
+---
+
+## Build & Verification
+
+- **Requirements:** C++17 compiler with AVX2 enabled (`-mavx2` on GCC/Clang, `/arch:AVX2` on MSVC).
+- **Functional verification:** `main.cpp` checks round keys (`rk[0..43]`), intermediate round states (`Pt_1..Pt_44`), and final ciphertext against the official NSA SIMON-64/128 test vector.
+- **Timing verification:** Constant-time behavior is empirically evaluated using `dudect` (e.g., comparing `0x00` vs. random `512`-byte inputs across optimization levels with core pinning).
