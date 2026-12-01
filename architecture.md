@@ -24,3 +24,12 @@ The design prioritizes:
 ### 3. Key Schedule (`Simon64128Engine` constructor / `expandkey` / `roundkey`)
 - Expands the 128-bit `master_key` (`uint32_t[4]`) into 44 bitsliced round keys (`round_keys[44][8]`) upon engine construction.
 - Each `roundkey` step computes the next round key across all 8 bit-slices using byte rotations (`rotr8` / `rotl8` via `_mm256_shuffle_epi8`), XORs, and round constants (`c`, `d`, and `V`).
+
+### 4. Bitsliced Round Function (`core_encryption`)
+- Runs all 44 rounds in 22 even/odd pairs (`step = 2`) over bitsliced state arrays `a[8]` and `b[8]`.
+- Uses only bitwise AND, XOR, and byte-lane rotations—no data-dependent branches or table lookups.
+
+### 5. CTR Mode & Chunking (`encrypt_ctr` and `encrypt`)
+- **`encrypt_ctr`**: Builds 64 counter blocks (`once[0]` increments by `64` per call, `once[1]` holds `session_id`), transposes into bitsliced form, runs `core_encryption`, transposes back, packs the 64-bit blocks into 512 bytes of keystream, and XORs with `in` when provided (or writes raw keystream when `in == nullptr`).
+- **`encrypt`**: Processes full `51`-byte chunks via `encrypt_ctr`, then handles any trailing `remaining` bytes (`1..511`) through a `512`-byte stack-aligned `tailgate` buffer.
+  - *Note:* Branching on `length` and `remaining` depends on message length/size rather than plaintext byte values.
